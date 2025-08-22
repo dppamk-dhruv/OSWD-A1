@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Profile</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h2>Your Profile</h2>
+  <div id="profile"></div>
+  <a href="leave.html">Apply for Leave</a> |
+  <button onclick="logout()">Logout</button>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    $.ajax({
+      url: '/api/profile',
+      headers: { Authorization: 'Bearer ' + token },
+      success: function(emp) {
+        $('#profile').html(\`
+          <p><strong>Name:</strong> \${emp.name}</p>
+          <p><strong>EmpID:</strong> \${emp.empid}</p>
+          <p><strong>Email:</strong> \${emp.email}</p>
+        \`);
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+  </script>
+</body>
+</html>

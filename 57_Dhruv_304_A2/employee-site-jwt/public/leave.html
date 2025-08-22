@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Leave Application</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <h2>Leave Application</h2>
+  <form id="leaveForm">
+    <input type="date" name="date" required /><br>
+    <input type="text" name="reason" placeholder="Reason" required /><br>
+    <button type="submit">Apply</button>
+  </form>
+
+  <h3>Your Leave Applications</h3>
+  <table border="1">
+    <thead><tr><th>Date</th><th>Reason</th><th>Granted</th></tr></thead>
+    <tbody id="leaveList"></tbody>
+  </table>
+
+  <a href="profile.html">Back</a> |
+  <button onclick="logout()">Logout</button>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    $('#leaveForm').submit(function(e) {
+      e.preventDefault();
+      $.ajax({
+        url: '/api/leave',
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        data: $(this).serialize(),
+        success: function() {
+          loadLeaves();
+        }
+      });
+    });
+
+    function loadLeaves() {
+      $.ajax({
+        url: '/api/leave',
+        headers: { Authorization: 'Bearer ' + token },
+        success: function(leaves) {
+          const rows = leaves.map(l => \`<tr><td>\${l.date}</td><td>\${l.reason}</td><td>\${l.granted ? 'Yes' : 'No'}</td></tr>\`);
+          $('#leaveList').html(rows.join(''));
+        }
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/login.html';
+    }
+
+    loadLeaves();
+  </script>
+</body>
+</html>
